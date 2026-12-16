@@ -1,0 +1,22 @@
+﻿const { chromium } = require('playwright-core');
+(async () => {
+ const browser = await chromium.launch({ executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: true });
+ const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+ const errors=[]; page.on('pageerror', e => errors.push(e.message));
+ await page.goto('http://127.0.0.1:8765/', {waitUntil:'networkidle'});
+ console.log('widths', await page.evaluate(() => [document.documentElement.scrollWidth,innerWidth]));
+ await page.screenshot({path:'C:\\Users\\yovbo\\Desktop\\dd\\.qa\\mobile.png',fullPage:true});
+ await page.locator('[data-category="teahouse"]').first().click();
+ console.log('teahouse count', await page.locator('.venue-card').count());
+ await page.getByRole('button',{name:'Batafsil ko‘rish'}).first().click();
+ console.log('detail visible',await page.locator('#detailDialog').evaluate(e=>e.open));
+ await page.getByRole('button',{name:'Demo bron yaratish'}).click();
+ await page.locator('#bookingName').fill('Test User');
+ await page.locator('#bookingPhone').fill('+998 90 123 45 67');
+ await page.getByRole('button',{name:'Demo so‘rovni saqlash'}).click();
+ console.log('bookings',await page.locator('.booking-item').count());
+ await page.getByRole('button',{name:'So‘rovni bekor qilish'}).click();
+ console.log('bookings after cancel',await page.locator('.booking-item').count());
+ console.log('errors',errors);
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});
